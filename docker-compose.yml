@@ -4,14 +4,14 @@ services:
     container_name: salvia-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-salvia}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-salvia_secret_change_me}
-      POSTGRES_DB: ${POSTGRES_DB:-salvia}
-      TZ: ${TZ:-Europe/Rome}
+      POSTGRES_USER: salvia
+      POSTGRES_PASSWORD: cambia-questa-password-db
+      POSTGRES_DB: salvia
+      TZ: Europe/Rome
     volumes:
       - salvia_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-salvia} -d ${POSTGRES_DB:-salvia}"]
+      test: ["CMD-SHELL", "pg_isready -U salvia -d salvia"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -24,12 +24,12 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "${APP_PORT:-3000}:3000"
+      - "3000:3000"
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-salvia}:${POSTGRES_PASSWORD:-salvia_secret_change_me}@db:5432/${POSTGRES_DB:-salvia}
+      DATABASE_URL: postgresql://salvia:cambia-questa-password-db@db:5432/salvia
       UPLOAD_DIR: /app/uploads
-      AUTH_SECRET: ${AUTH_SECRET:-change-this-random-secret-key-in-production}
-      TZ: ${TZ:-Europe/Rome}
+      AUTH_SECRET: cambia-questa-chiave-segreta-casuale
+      TZ: Europe/Rome
     volumes:
       - salvia_uploads:/app/uploads
 
