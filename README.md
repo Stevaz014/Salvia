@@ -35,4 +35,17 @@ Applicazione self-hosted su Docker per supportare le persone che convivono con *
 ## Persistenza e backup
 
 - **Database PostgreSQL**: salvato nel volume Docker `salvia_pgdata`.
-- **Referti caricati**: salvati nella cartella locale `./data/uploads`.
+- **Referti caricati**: salvati nel volume Docker `salvia_uploads` (montato su `/app/uploads`).
+
+## Configurazione dietro Traefik + Authentik (server separato)
+
+Se Traefik e Authentik girano su un server diverso rispetto a quello dove esegui Salvia (es. tramite Komodo):
+
+1. Assicurati che la porta `APP_PORT` (default `3000`) del server Salvia sia raggiungibile dal server Traefik (via LAN, WireGuard o Tailscale).
+2. Copia il file [traefik-dynamic.yml](traefik-dynamic.yml) nella cartella delle configurazioni dinamiche di Traefik e sostituisci:
+   - `salvia.tuodominio.it` con il tuo dominio;
+   - `IP_SERVER_SALVIA:3000` con l'IP/porta del server dove gira Salvia;
+   - `authentik.tuodominio.it` con il tuo URL di Authentik (oppure sostituisci `authentik-salvia` con il nome del tuo middleware Authentik globale, es. `authentik@file`);
+   - `letsencrypt` con il nome del tuo `certResolver`.
+3. In **Authentik**, crea un **Proxy Provider** in modalità *Forward auth (single application)* puntato a `https://salvia.tuodominio.it`, collegalo all'applicazione e all'Outpost.
+4. Avendo già Authentik davanti, puoi lasciare disattivato il blocco PIN interno in **Salvia → Impostazioni**.
